@@ -1,0 +1,1 @@
+PORT=2459 node services/URIdb/URIdb.js 2>$LOGLOCATION/uri.log

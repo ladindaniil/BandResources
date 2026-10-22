@@ -1,0 +1,1 @@
+PORT=4873 node services/RSIdb/RSIdb.js 2>$LOGLOCATION/rsi.log
