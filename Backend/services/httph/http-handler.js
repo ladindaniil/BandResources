@@ -1,55 +1,79 @@
-const amqp = require('amqplib');
+const MODLOCATION = process.env.JSMODULES
+const origin = process.env.RSIDB_ORIGIN
 
-const PORT = process.env.PORT
-const RABBITMQ_HOST = process.env.BROKER_HOST
-const UDIDB_HOST = process.env.UDIDB_HOST
+const http = await import("node:http");
+// const { push } = await import(MODLOCATION + "/broker.js");
+const init = await import(MODLOCATION + "/init.js")
 
 
-async function main() {
-    const connection = await amqp.connect(`amqp://${RABBITMQ_HOST}`);
-    const channel = await connection.createChannel();
+const RSI_SET_SSR_API_ENDPOINT = origin + "/assignstate"
 
-    const queue = 'hello';
-    const msg = 'Hello World!';
 
-    await channel.assertQueue(queue, {
-        durable: true,
-        arguments: { 'x-queue-type': 'quorum' }
-    });
-    channel.sendToQueue(queue, Buffer.from(msg));
 
-    console.log(" [x] Sent %s", msg);
-
-    setTimeout(function () {
-        connection.close();
-        process.exit(0);
-    }, 500);
+let session_pointer = 1000000;
+function create_session() {
+    session_pointer += 1;
+    return session_pointer;
 }
 
-
-function request_handler(request, response) {
-
+async function request_handler(request, response) {
 
     const { headers, url, method } = request;
     let body = [];
-    success = true;
+    let session_id;
+    if (method === 'POST') {
 
-    switch ( method === 'POST') {
-        case url === '/api/v1/easyocr':
+        // Warning! Consider an empty POST
+
+        if (url === '/api/v1/easyocr') {
+
+
+            session_id = create_session();
+            const buf = Buffer.alloc(4);
+            buf.writeInt32BE(session_id, 0);
+            let SSR = JSON.stringify({[session_id]: 0})
+
             request
-                .on('data', chunk => { body.push(chunk); console.log(`chunk ${chunk}\n\n`) })
+                .on('data', chunk => { body.push(chunk) })
                 .on('end', () => {
-                    body = Buffer.concat(body).toString();
+                    body.push(buf);
+                    body = Buffer.concat(body);
+                    // let rmq_req = push("easyocr_Q", body);
+
                 })
+            const rsi_success_state = await init.POST(RSI_SET_SSR_API_ENDPOINT, SSR);
+
+        }
+
+        if (url === '/api/v1/upscale') {
+
+            session_id = create_session();
+            const buf = Buffer.alloc(4);
+            buf.writeInt32BE(session_id, 0);
+            let SSR = JSON.stringify({[session_id]: 0})
+
+            const rsi_success_state = await init.POST(RSI_SET_SSR_API_ENDPOINT, SSR);
+
+            request
+                .on('data', chunk => { body.push(chunk) })
+                .on('end', () => {
+                    body.push(buf);
+                    body = Buffer.concat(body);
+                    let rmq_req = push("upscale_Q", body);
+
+                })
+
+        }
+
+        //GO TO DB
+        //GO TO BROKER
+        // let rmq_req = await push("easyocr_Q",JSON.stringify(message));
+        // console.log(rmq_req);
+
     }
 
-    if (url === '/get') {
-        body.push("get req accepted");
 
-    }
-
-
-    const responseBody = { success };
+    const responseBody = { session_id };
 
     response.write(JSON.stringify(responseBody));
     response.end("\n");
@@ -60,8 +84,7 @@ function request_handler(request, response) {
 
 function listener(request, response) { }
 
-const http = require("node:http");
 const server = http.createServer(request_handler);
 
 server.on('request', listener)
-server.listen(PORT)
+server.listen(process.env.PORT)

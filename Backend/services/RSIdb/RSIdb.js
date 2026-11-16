@@ -1,6 +1,6 @@
 // Request State Identification - RSIdb
 
-RSI_TABLE = {}
+USER_REQUEST_STATE_IDENTIFICATION_TABLE = {}
 
 function on_request(request, response) {
     const { method, url } = request;
@@ -16,7 +16,7 @@ function on_request(request, response) {
                     try {
                         let request_body = JSON.parse(Buffer.concat(body).toString());
                         let id = request_body["session_id"];
-                        let state = RSI_TABLE[id];
+                        let state = USER_REQUEST_STATE_IDENTIFICATION_TABLE[id];
 
                         if (!state) {
                             response.statusCode = 404;
@@ -47,7 +47,7 @@ function on_request(request, response) {
                 .on('data', chunk => { body.push(chunk) })
                 .on('end', chunk => {
                     request_body = JSON.parse(Buffer.concat(body).toString());
-                    Object.assign(RSI_TABLE, request_body);
+                    Object.assign(USER_REQUEST_STATE_IDENTIFICATION_TABLE, request_body);
                     response.end();
                 })
             return;

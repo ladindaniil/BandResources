@@ -1,8 +1,8 @@
 #!/usr/bin/bash
 
-export RABBITMQ_HOST=127.0.0.1
-export URIDB_HOST=127.0.0.1:2459
-export RSIDB_HOST=127.0.0.1:4873
+export RABBITMQ_ORIGIN="amqp://127.0.0.1"
+export URIDB_ORIGIN="http://127.0.0.1:2459"
+export RSIDB_ORIGIN="http://127.0.0.1:4873"
 
 export JSMODULES=/home/danyalin/Documents/bandresources/Backend/var/modules
 export LOGLOCATION=/home/danyalin/Documents/bandresources/Backend/var/log
