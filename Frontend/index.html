@@ -1,49 +1,16 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
-    <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Band Resources</title>
+    <meta name="description" content="Band Resources — a visual workspace for working with AI models." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet" />
   </head>
-
   <body>
-    <div class="flex justify-center">
-      <div class="flex justify-center align-center prompt-bar">
-        <div class="flex">
-          <select class="cursor-pointer selector">
-            <option value="easyocr v1.7.2">easyocr v1.7.2</option>
-            <option value="DeepSeek-OCR2">DeepSeek-OCR2</option>
-          </select>
-        </div>
-
-        <div role="button" class="attach-btn">
-          <div class="flex justify-center align-center cursor-pointer user-select attach-btn-bg">
-              <div class="flex">
-                <svg width="16" height="16" viewBox="0 0 16 16">
-                  <path
-                    d="M5.5498 9.75V5H6.9502V9.75C6.9502 10.3299 7.4201 10.7998 8 10.7998C8.5799 10.7998 9.0498 10.3299 9.0498 9.75V4.5C9.0498 2.9536 7.7964 1.7002 6.25 1.7002C4.7036 1.7002 3.4502 2.9536 3.4502 4.5V9.75C3.4502 12.2629 5.4871 14.2998 8 14.2998C10.5129 14.2998 12.5498 12.2629 12.5498 9.75V4H13.9502V9.75C13.9502 13.0361 11.2861 15.7002 8 15.7002C4.71391 15.7002 2.0498 13.0361 2.0498 9.75V4.5C2.04981 2.1804 3.9304 0.299806 6.25 0.299805C8.5696 0.299805 10.4502 2.1804 10.4502 4.5V9.75C10.4502 11.1031 9.3531 12.2002 8 12.2002C6.6469 12.2002 5.5498 11.1031 5.5498 9.75Z"
-                    fill="currentColor"
-                  ></path>
-                </svg>
-              </div>
-          </div>
-        </div>
-
-        <input class="fileinput" type="file" accept="image/*" />
-        <div class="flex">
-          <textarea class="promptbox"></textarea>
-        </div>
-        <div role="button" class="submit-btn">
-          <div class="flex justify-center align-center cursor-pointer user-select submit-btn-bg">
-            <div class="flex">
-              <svg width="20" height="20" viewBox="0 0 20 20">
-                <path
-                  d="M9 16V6.414L5.707 9.707a1 1 0 1 1-1.414-1.414l5-5 .076-.069a1 1 0 0 1 1.338.069l5 5 .068.076a1 1 0 0 1-1.406 1.406l-.076-.068L11 6.414V16a1 1 0 1 1-2 0"
-                ></path>
-              </svg>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <script src="./static/index.js"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
