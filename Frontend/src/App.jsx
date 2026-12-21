@@ -475,11 +475,10 @@ export default function App() {
 
       <header className="header">
         <div className="header-left">
-          <div className="brand" aria-label="Model Workspace home">
-            <span className="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
-                <path d="M12 2.5 13.8 7l4.7 1.3-4.2 2.6 1 4.8L12 12.9 8.7 15.7l1-4.8-4.2-2.6L10.2 7 12 2.5Z" fill="#FFF7D6"/>
-                <path d="M18.2 14.2l.8 2.1 2.2.6-2 .9-.7 2.2-.8-2.2-2.1-.9 2.2-.6.4-2.1Z" fill="#FFD3F0"/>
+          <div className="brand" aria-label="Band Resources home">
+            <span className="brand-mark brand-logo" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="#FFF8F2" aria-hidden="true">
+                <path d="M12 1.5 14.35 7.86 21.2 6.6 16.7 12l4.5 5.4-6.85-1.26L12 22.5l-2.35-6.36L2.8 17.4 7.3 12 2.8 6.6l6.85 1.26L12 1.5z" />
               </svg>
             </span>
             <div className="brand-name">
@@ -562,10 +561,7 @@ export default function App() {
           <div className="panel-inner">
             <div className="panel-header">
               <div className="panel-header-top">
-                <p className="panel-eyebrow">
-                  <span className="eyebrow-spark" aria-hidden="true" />
-                  Properties
-                </p>
+                <p className="panel-eyebrow">Properties</p>
                 <button
                   type="button"
                   className="icon-btn panel-close-mobile"

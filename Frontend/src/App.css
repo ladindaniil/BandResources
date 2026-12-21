@@ -115,13 +115,23 @@ html[data-theme='dark'] .ambient-c {
   width: 40px;
   height: 40px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #ff7a59 0%, #ffb067 45%, #ff8fb1 100%);
+  background: linear-gradient(135deg, #ff7a59 0%, #ffb067 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   box-shadow: 0 6px 14px rgba(255, 122, 89, 0.28);
   transform: rotate(-6deg);
+}
+
+.brand-logo-text {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff8f2;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  transform: rotate(6deg);
+  user-select: none;
 }
 
 .brand-name {
