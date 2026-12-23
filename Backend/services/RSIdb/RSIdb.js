@@ -6,6 +6,7 @@ const SESSION_TEMPLATE = {
     state: null,
     token: null
 }
+
 function on_request(request, response) {
     const { method, url } = request;
     let body = [];
@@ -75,7 +76,6 @@ function on_request(request, response) {
                         }
 
                         USER_REQUEST_STATE_IDENTIFICATION_TABLE[id] = SessionCredits;
-                        console.log(USER_REQUEST_STATE_IDENTIFICATION_TABLE)
 
                         response.end();
                     }
@@ -110,7 +110,6 @@ function on_request(request, response) {
                         let state = request_body.state;
 
                         USER_REQUEST_STATE_IDENTIFICATION_TABLE[id].state = state;
-                        console.log(USER_REQUEST_STATE_IDENTIFICATION_TABLE)
                         response.end();
                     }
                     catch (err) {

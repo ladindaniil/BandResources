@@ -4,3 +4,4 @@ package-lock.json
 Backend/services/easyocr/
 Backend/var/log/
 dist/
+br-environment/

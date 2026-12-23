@@ -57,7 +57,6 @@ function on_request(request, response) {
                     USER_RESPONSE_IDENTIFICATION_TABLE[id] = SESSION_TEMPLATE;
 
                 })
-            console.log(`read ${USER_RESPONSE_IDENTIFICATION_TABLE}`)
 
             return;
         }
@@ -81,7 +80,6 @@ function on_request(request, response) {
                         }
 
                         USER_RESPONSE_IDENTIFICATION_TABLE[id] = SessionCredits;
-                        console.log(`activate ${USER_RESPONSE_IDENTIFICATION_TABLE}`)
 
                         response.end();
                     }
@@ -116,7 +114,6 @@ function on_request(request, response) {
                         let value = request_body.value;
 
                         USER_RESPONSE_IDENTIFICATION_TABLE[id].value = value;
-                        console.log(`setstate ${USER_RESPONSE_IDENTIFICATION_TABLE}`)
                         response.end();
                     }
                     catch (err) {
