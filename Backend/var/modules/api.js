@@ -1,10 +1,9 @@
-
-const http = await import("node:http");
+const _http = await import("node:http");
 
 
 const skconfig = {
     method: 'POST',
-    agent: new http.Agent({
+    agent: new _http.Agent({
         keepAlive: true,
         maxSockets: 1,
         maxFreeSockets: 1
@@ -13,45 +12,36 @@ const skconfig = {
 
 
 export function POST(endpoint, payload) {
-    let SUCCESS;
+  return new Promise((resolve, reject) => {
+    const req = _http.request(endpoint, skconfig, (res) => {
 
-    try {
-        const req = http.request(endpoint, skconfig, (res) => {
-            res.on('end', () => {
-                SUCCESS = res.statusCode == 200;
-            });
-            req.write(payload);
-            req.end();
-        });
-    }
-    catch (e) {
-        SUCCESS = false;
-        console.error(e);
-    }
-    console.log(SUCCESS)
-    return SUCCESS;
+      res.on('data', () => {});
+
+      res.on('end', () => {
+        resolve(res.statusCode == 200);
+      });
+    });
+
+    req.on('error', (err) => {
+      reject(err);
+    });
+
+    req.write(payload);
+    req.end();
+  });
 }
 
-master = 0;
-token = 218;
+
+let master = 0;
+let token = 65535;
 export function CreateSession() {
     master++;
-    Session = {
+    const SessionCredits = {
 
         "id": master,
         "token": token
 
     };
-    return Session;
+    return SessionCredits;
 
-}
-export function BuildSFFFrame(Session) {
-
-    // Session Fill Form
-    // Represents JSON with params notifying RSI and UDI
-    // to apply new session
-
-    id = Session["id"];
-    token = Session["token"];
-    SSR = {id,token};
 }
