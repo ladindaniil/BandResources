@@ -1,26 +1,23 @@
 const MODLOCATION = process.env.JSMODULES
-const origin = process.env.RSIDB_ORIGIN
+const RSIDB_ORIGIN = process.env.RSIDB_ORIGIN
+const URIDB_ORIGIN = process.env.URIDB_ORIGIN
 
-const http = await import("node:http");
-// const { push } = await import(MODLOCATION + "/broker.js");
-const init = await import(MODLOCATION + "/init.js")
-
-
-const RSI_SET_SSR_API_ENDPOINT = origin + "/assignstate"
+const _http = await import("node:http");
+const _rabbitmq = await import(MODLOCATION + "/rabbitmq.js");
+const _api = await import(MODLOCATION + "/api.js")
 
 
+const CREATE_RSI_SESSION = RSIDB_ORIGIN + "/activate"
+const CREATE_URI_SESSION = URIDB_ORIGIN + "/activate"
 
-let session_pointer = 1000000;
-function create_session() {
-    session_pointer += 1;
-    return session_pointer;
-}
 
 async function request_handler(request, response) {
 
-    const { headers, url, method } = request;
-    let body = [];
-    let session_id;
+    const { url, method } = request;
+    let payload = [];
+    let SessionCredits;
+    let rsi_request_successful, uri_request_successful, rabbitmq_request_successful;
+    let response_payload = {};
     if (method === 'POST') {
 
         // Warning! Consider an empty POST
@@ -28,63 +25,67 @@ async function request_handler(request, response) {
         if (url === '/api/v1/easyocr') {
 
 
-            session_id = create_session();
-            const buf = Buffer.alloc(4);
-            buf.writeInt32BE(session_id, 0);
-            let SSR = JSON.stringify({[session_id]: 0})
+            SessionCredits = _api.CreateSession();
+            let string_SessionCredits = JSON.stringify(SessionCredits);
+
+            const uint32_session_id = Buffer.alloc(4);
+            uint32_session_id.writeInt32LE(SessionCredits.id, 0);
+
+            rsi_request_successful = await _api.POST(CREATE_RSI_SESSION, string_SessionCredits);
+            uri_request_successful = await _api.POST(CREATE_URI_SESSION, string_SessionCredits);
 
             request
-                .on('data', chunk => { body.push(chunk) })
+                .on('data', chunk => { payload.push(chunk) })
                 .on('end', () => {
-                    body.push(buf);
-                    body = Buffer.concat(body);
-                    // let rmq_req = push("easyocr_Q", body);
+                    payload.push(uint32_session_id);
+                    payload = Buffer.concat(payload);
+                    rabbitmq_request_successful = _rabbitmq.push("easyocr_Q", payload);
 
                 })
-            const rsi_success_state = await init.POST(RSI_SET_SSR_API_ENDPOINT, SSR);
+
 
         }
 
         if (url === '/api/v1/upscale') {
 
-            session_id = create_session();
-            const buf = Buffer.alloc(4);
-            buf.writeInt32BE(session_id, 0);
-            let SSR = JSON.stringify({[session_id]: 0})
+            SessionCredits = _api.CreateSession();
+            let string_SessionCredits = JSON.stringify(SessionCredits);
 
-            const rsi_success_state = await init.POST(RSI_SET_SSR_API_ENDPOINT, SSR);
+
+            const uint32_session_id = Buffer.alloc(4);
+            uint32_session_id.writeInt32LE(SessionCredits.id, 0);
+
+
+            rsi_request_successful = await _api.POST(CREATE_RSI_SESSION, string_SessionCredits);
+            uri_request_successful = await _api.POST(CREATE_URI_SESSION, string_SessionCredits);
 
             request
-                .on('data', chunk => { body.push(chunk) })
+                .on('data', chunk => { payload.push(chunk) })
                 .on('end', () => {
-                    body.push(buf);
-                    body = Buffer.concat(body);
-                    let rmq_req = push("upscale_Q", body);
+                    payload.push(uint32_session_id);
+                    payload = Buffer.concat(payload);
+                    rabbitmq_request_successful = _rabbitmq.push("upscale_Q", payload);
 
                 })
 
+
         }
 
-        //GO TO DB
-        //GO TO BROKER
-        // let rmq_req = await push("easyocr_Q",JSON.stringify(message));
-        // console.log(rmq_req);
 
     }
-
-
-    const responseBody = { session_id };
-
-    response.write(JSON.stringify(responseBody));
-    response.end("\n");
-
-
+    if (rsi_request_successful && uri_request_successful && rabbitmq_request_successful) {
+        response_payload.credits = SessionCredits;
+        response.end(JSON.stringify(response_payload));
+    }
+    // else {
+    //     reset_session();
+    // }
 }
 
 
 function listener(request, response) { }
 
-const server = http.createServer(request_handler);
+const server = _http.createServer(request_handler);
 
 server.on('request', listener)
 server.listen(process.env.PORT)
