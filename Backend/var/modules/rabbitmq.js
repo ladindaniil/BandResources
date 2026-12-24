@@ -11,7 +11,7 @@ export async function push(queue, binary) {
             'x-queue-type': 'quorum'
         }
     });
-    channel.sendToQueue(queue, binary, {
+    return channel.sendToQueue(queue, binary, {
         persistent: true
     });
 }
