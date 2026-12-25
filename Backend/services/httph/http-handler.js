@@ -18,35 +18,49 @@ async function request_handler(request, response) {
     let SessionCredits;
     let rsi_request_successful, uri_request_successful, rabbitmq_request_successful;
     let response_payload = {};
+    response.setHeader('Content-Type', 'application/json');
 
     function send_response() {
         if (rsi_request_successful && uri_request_successful && rabbitmq_request_successful) {
             response_payload.credits = SessionCredits;
             response.end(JSON.stringify(response_payload));
         }
-        // else {
-        //     reset_session();
-        // }
+    }
+
+    function send_error(status_code, message) {
+        response.statusCode = status_code;
+        response_payload.error = message;
+        response.end(JSON.stringify(response_payload));
     }
 
     if (method === 'POST') {
 
-        // Warning! Consider an empty POST
-
         if (url === '/api/v1/easyocr') {
 
-            SessionCredits = _api.CreateSession();
-            let string_SessionCredits = JSON.stringify(SessionCredits);
-
-            const uint32_session_id = Buffer.alloc(4);
-            uint32_session_id.writeInt32LE(SessionCredits.id, 0);
-
-            rsi_request_successful = await _api.POST(CREATE_RSI_SESSION, string_SessionCredits);
-            uri_request_successful = await _api.POST(CREATE_URI_SESSION, string_SessionCredits);
-
+            let uint32_session_id, session_requests;
             request
-                .on('data', chunk => { payload.push(chunk) })
+                .on('data', chunk => {
+                    if (!chunk.length) return;
+                    payload.push(chunk);
+                    if (!session_requests) {
+                        SessionCredits = _api.CreateSession();
+                        const string_SessionCredits = JSON.stringify(SessionCredits);
+
+                        uint32_session_id = Buffer.alloc(4);
+                        uint32_session_id.writeInt32LE(SessionCredits.id, 0);
+
+                        session_requests = [
+                            _api.POST(CREATE_RSI_SESSION, string_SessionCredits).catch(() => false),
+                            _api.POST(CREATE_URI_SESSION, string_SessionCredits).catch(() => false)
+                        ];
+                    }
+                })
                 .on('end', async () => {
+                    if (!payload.length) {
+                        send_error(400, 'Empty request body');
+                        return;
+                    }
+                    [rsi_request_successful, uri_request_successful] = await Promise.all(session_requests);
                     payload.push(uint32_session_id);
                     payload = Buffer.concat(payload);
                     rabbitmq_request_successful = await _rabbitmq.push("easyocr_Q", payload);
@@ -56,18 +70,30 @@ async function request_handler(request, response) {
 
         if (url === '/api/v1/upscale') {
 
-            SessionCredits = _api.CreateSession();
-            let string_SessionCredits = JSON.stringify(SessionCredits);
-
-            const uint32_session_id = Buffer.alloc(4);
-            uint32_session_id.writeInt32LE(SessionCredits.id, 0);
-
-            rsi_request_successful = await _api.POST(CREATE_RSI_SESSION, string_SessionCredits);
-            uri_request_successful = await _api.POST(CREATE_URI_SESSION, string_SessionCredits);
-
+            let uint32_session_id, session_requests;
             request
-                .on('data', chunk => { payload.push(chunk) })
+                .on('data', chunk => {
+                    if (!chunk.length) return;
+                    payload.push(chunk);
+                    if (!session_requests) {
+                        SessionCredits = _api.CreateSession();
+                        const string_SessionCredits = JSON.stringify(SessionCredits);
+
+                        uint32_session_id = Buffer.alloc(4);
+                        uint32_session_id.writeInt32LE(SessionCredits.id, 0);
+
+                        session_requests = [
+                            _api.POST(CREATE_RSI_SESSION, string_SessionCredits).catch(() => false),
+                            _api.POST(CREATE_URI_SESSION, string_SessionCredits).catch(() => false)
+                        ];
+                    }
+                })
                 .on('end', async () => {
+                    if (!payload.length) {
+                        send_error(400, 'Empty request body');
+                        return;
+                    }
+                    [rsi_request_successful, uri_request_successful] = await Promise.all(session_requests);
                     payload.push(uint32_session_id);
                     payload = Buffer.concat(payload);
                     rabbitmq_request_successful = await _rabbitmq.push("upscale_Q", payload);
